@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -10,11 +11,14 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        User::create([
+        $adminRole = Role::where('nombre', 'admin')->firstOrFail();
+        $tutorRole = Role::where('nombre', 'tutor')->firstOrFail();
+        $estudianteRole = Role::where('nombre', 'estudiante')->firstOrFail();
+
+        User::updateOrCreate(['email' => 'admin@smer.com'], [
             'name' => 'Administrador SMER',
-            'email' => 'admin@smer.com',
             'password' => Hash::make('admin123'),
-            'rol_id' => 1,
+            'rol_id' => $adminRole->id,
             'estado' => true,
         ]);
 
@@ -25,11 +29,10 @@ class UserSeeder extends Seeder
         ];
 
         foreach ($tutores as $tutor) {
-            User::create([
+            User::updateOrCreate(['email' => $tutor['email']], [
                 'name' => $tutor['name'],
-                'email' => $tutor['email'],
                 'password' => Hash::make('tutor123'),
-                'rol_id' => 2,
+                'rol_id' => $tutorRole->id,
                 'estado' => true,
             ]);
         }
@@ -44,11 +47,10 @@ class UserSeeder extends Seeder
         foreach ($estudiantes as $nombre) {
             $email = strtolower(str_replace(' ', '.', $nombre)).'@tecsup.edu.pe';
 
-            User::create([
+            User::updateOrCreate(['email' => $email], [
                 'name' => $nombre,
-                'email' => $email,
                 'password' => Hash::make('estudiante123'),
-                'rol_id' => 3,
+                'rol_id' => $estudianteRole->id,
                 'estado' => true,
             ]);
         }
@@ -58,7 +60,7 @@ class UserSeeder extends Seeder
             [
                 'name' => 'Yeferson Quispe',
                 'password' => Hash::make('admin123'),
-                'rol_id' => 1,
+                'rol_id' => $adminRole->id,
                 'estado' => true,
             ]
         );

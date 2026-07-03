@@ -9,7 +9,7 @@ class RecomendacionSeeder extends Seeder
 {
     public function run(): void
     {
-        Recomendacion::insert([
+        $recomendaciones = [
             [
                 'nivel_riesgo' => 'bajo',
                 'acciones' => 'Seguimiento regular por parte del tutor. Monitoreo mensual de indicadores.',
@@ -22,6 +22,13 @@ class RecomendacionSeeder extends Seeder
                 'nivel_riesgo' => 'alto',
                 'acciones' => 'Derivacion psicologica inmediata. Notificar a Bienestar Estudiantil. Activacion de protocolo de intervencion.',
             ],
-        ]);
+        ];
+
+        foreach ($recomendaciones as $recomendacion) {
+            Recomendacion::updateOrCreate(
+                ['nivel_riesgo' => $recomendacion['nivel_riesgo']],
+                ['acciones' => $recomendacion['acciones']]
+            );
+        }
     }
 }

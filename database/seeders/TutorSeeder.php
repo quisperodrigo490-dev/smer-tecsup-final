@@ -3,16 +3,29 @@
 namespace Database\Seeders;
 
 use App\Models\Tutor;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class TutorSeeder extends Seeder
 {
     public function run(): void
     {
-        Tutor::insert([
-            ['user_id' => 2, 'codigo' => 'TUT001', 'especialidad' => 'Psicologia Educativa', 'created_at' => now(), 'updated_at' => now()],
-            ['user_id' => 3, 'codigo' => 'TUT002', 'especialidad' => 'Consejeria Estudiantil', 'created_at' => now(), 'updated_at' => now()],
-            ['user_id' => 4, 'codigo' => 'TUT003', 'especialidad' => 'Bienestar Estudiantil', 'created_at' => now(), 'updated_at' => now()],
-        ]);
+        $tutores = [
+            ['email' => 'carlos.mendoza@tecsup.edu.pe', 'codigo' => 'TUT001', 'especialidad' => 'Psicologia Educativa'],
+            ['email' => 'maria.lopez@tecsup.edu.pe', 'codigo' => 'TUT002', 'especialidad' => 'Consejeria Estudiantil'],
+            ['email' => 'juan.perez@tecsup.edu.pe', 'codigo' => 'TUT003', 'especialidad' => 'Bienestar Estudiantil'],
+        ];
+
+        foreach ($tutores as $tutor) {
+            $user = User::where('email', $tutor['email'])->firstOrFail();
+
+            Tutor::updateOrCreate(
+                ['codigo' => $tutor['codigo']],
+                [
+                    'user_id' => $user->id,
+                    'especialidad' => $tutor['especialidad'],
+                ]
+            );
+        }
     }
 }

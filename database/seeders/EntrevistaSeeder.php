@@ -11,6 +11,10 @@ class EntrevistaSeeder extends Seeder
     public function run(): void
     {
         Asignacion::query()->each(function (Asignacion $asignacion) {
+            if ($asignacion->entrevistas()->exists()) {
+                return;
+            }
+
             foreach (range(1, rand(1, 3)) as $index) {
                 $puntajes = [
                     'acad_2' => rand(1, 3),

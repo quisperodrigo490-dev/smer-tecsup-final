@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Estudiante;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class EstudianteSeeder extends Seeder
@@ -22,16 +23,29 @@ class EstudianteSeeder extends Seeder
             'Diseno Industrial',
         ];
 
-        for ($userId = 5; $userId <= 24; $userId++) {
-            Estudiante::create([
-                'user_id' => $userId,
-                'codigo' => 'EST' . str_pad((string) ($userId - 4), 3, '0', STR_PAD_LEFT),
-                'carrera' => $carreras[($userId - 5) % count($carreras)],
-                'ciclo' => (string) rand(1, 6),
-                'grupo' => ['A', 'B', 'C', 'D'][($userId - 5) % 4],
-                'edad' => rand(17, 24),
-                'estado' => true,
-            ]);
+        $nombres = [
+            'Ana Torres', 'Luis Garcia', 'Carmen Ruiz', 'Pedro Sanchez', 'Sofia Ramirez',
+            'Diego Fernandez', 'Valeria Ortiz', 'Andres Castro', 'Gabriela Vargas', 'Fernando Silva',
+            'Isabella Rios', 'Mateo Delgado', 'Camila Herrera', 'Santiago Morales', 'Luciana Vega',
+            'Sebastian Medina', 'Daniela Campos', 'Emilio Guerrero', 'Renata Flores', 'Adrian Rivas',
+        ];
+
+        foreach ($nombres as $index => $nombre) {
+            $email = strtolower(str_replace(' ', '.', $nombre)).'@tecsup.edu.pe';
+            $user = User::where('email', $email)->firstOrFail();
+            $codigo = 'EST' . str_pad((string) ($index + 1), 3, '0', STR_PAD_LEFT);
+
+            Estudiante::updateOrCreate(
+                ['codigo' => $codigo],
+                [
+                    'user_id' => $user->id,
+                    'carrera' => $carreras[$index % count($carreras)],
+                    'ciclo' => (string) (($index % 6) + 1),
+                    'grupo' => ['A', 'B', 'C', 'D'][$index % 4],
+                    'edad' => 17 + ($index % 8),
+                    'estado' => true,
+                ]
+            );
         }
     }
 }
